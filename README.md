@@ -336,7 +336,9 @@ FreeXL_Get_cell_value ( fileRef ; row ; column ; intValue ; realValue ; textValu
 ### Description
 This command requires a handle opened with [`FreeXL_Open`](#freexl_open); a handle from `FreeXL_Open_info` will fail here because that command's abbreviated parse doesn't retain the data this needs. It operates on whichever worksheet was last selected with [`FreeXL_Set_active_worksheet`](#freexl_set_active_worksheet) — there's no worksheet parameter here.
 
-Only the output parameter indicated by `valueType` is meaningful for a given call; the other two are left at their default (empty/zero) value. Dates and times are never returned as native 4D dates/times — they come back pre-formatted as text in `textValue`, so convert them yourself (e.g. with `Date` or a string-parsing method) if you need a real 4D date. Cell rows/columns that are outside the worksheet's actual data range, or a worksheet that was never selected with `FreeXL_Set_active_worksheet`, will come back as a non-zero result rather than an empty cell — check the result code, don't rely on `valueType` alone to detect an out-of-range read.
+Only the output parameter indicated by `valueType` is meaningful for a given call; on success the other three are reset to their empty/zero value. Dates and times are never returned as native 4D dates/times — they come back pre-formatted as text in `textValue`, so convert them yourself (e.g. with `Date` or a string-parsing method) if you need a real 4D date.
+
+An **empty cell inside** the worksheet's data range is a success: the result is `0` and `valueType` is `101` (`FREEXL_CELL_NULL`). FreeXL does **not** return `-22` (`FREEXL_ILLEGAL_CELL_ROW_COL`) for it — that code is reserved for a `row`/`column` that falls **outside** the worksheet's dimensions (or a worksheet that was never selected with [`FreeXL_Set_active_worksheet`](#freexl_set_active_worksheet)). So check the result code first to catch an out-of-range read, then use `valueType` = `101` to recognise an empty cell.
 
 ### Example
 From the plugin's own test method (`Get_cell_data.4dm`), reading every cell in the active worksheet:

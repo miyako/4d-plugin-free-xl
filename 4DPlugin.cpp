@@ -368,6 +368,21 @@ void FreeXL_Get_cell_value(sLONG_PTR *pResult, PackagePtr pParams)
 		FreeXL_CellValue value;
 		error = freexl_get_cell_value(h, Param2.getIntValue() -1, Param3.getIntValue() -1, &value);
 		if(FREEXL_OK == error){
+			// An empty cell inside the worksheet's data range is NOT an error:
+			// FreeXL reports it as FREEXL_CELL_NULL (101) with FREEXL_OK.
+			// FREEXL_ILLEGAL_CELL_ROW_COL (-22) is only returned for row/column
+			// coordinates outside the worksheet's dimensions. Callers detect an
+			// empty cell from valueType (101), not from the result code.
+			//
+			// Reset all three value outputs before filling in the one that
+			// applies. Without this, a NULL cell would echo back whatever the
+			// caller's intValue/realValue/textValue variables held from the
+			// previous cell, which is indistinguishable from a real value.
+			Param4.setIntValue(0);
+			Param5.setDoubleValue(0);
+			CUTF8String empty;
+			Param6.setUTF8String(&empty);
+			
 			CUTF8String v;
 			switch (value.type){
 				case FREEXL_CELL_INT:
